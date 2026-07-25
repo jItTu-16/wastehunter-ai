@@ -48,7 +48,7 @@ async def lifespan(_: FastAPI):
     scheduler.shutdown(wait=False)
 
 app = FastAPI(title="Waste-Hunter API", version="1.1.0", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "https://daan-ai.vercel.app"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "https://wastehunter-ai.vercel.app"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 
 @app.head("/health")
 def health_head():
