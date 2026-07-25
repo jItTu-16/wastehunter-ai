@@ -1,0 +1,1 @@
+"""Waste-Hunter API package."""

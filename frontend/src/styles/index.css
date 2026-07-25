@@ -1,0 +1,2 @@
+@import "tailwindcss";
+@layer base { body { @apply m-0 bg-[#F8FAFC] font-sans text-slate-900; } button,input,select { font: inherit; } }

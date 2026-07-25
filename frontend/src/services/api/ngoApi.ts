@@ -1,0 +1,1 @@
+import client from"./axiosClient";import type{FoodBankDto}from"../../types/api";export const ngoApi={list:()=>client.get<FoodBankDto[]>("/foodbanks").then(r=>r.data),updateEmail:(id:number,email:string)=>client.put<FoodBankDto>(`/foodbanks/${id}`,{email}).then(r=>r.data)};
