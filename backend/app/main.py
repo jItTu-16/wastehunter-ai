@@ -11,7 +11,7 @@ from app.database import Base, SessionLocal, engine, get_db
 from app.models import DonationAllocation, DonationRecommendation, DonationRequest, EmailLog, FoodBank, Inventory, Notification, PickupSchedule, User
 from app.schemas import AllocationRead, Dashboard, DonationSend, EmailDetail, EmailRead, FoodBankEmailUpdate, FoodBankRead, InventoryCreate, InventoryRead, InventoryUpdate, Login, NotificationRead, RecommendationRead, SimulatedReply, Token, UserCreate, UserRead
 from app.scheduler import scheduler, start_scheduler
-from app.seed import seed_food_banks
+from app.seed import seed_demo_data, seed_food_banks
 from app.llm_email import LLMEmailService
 from app.services import EmailSimulationService, PipelineService, remove_exhausted_inventory, urgency_label
 
@@ -41,14 +41,36 @@ def ensure_legacy_schema():
 async def lifespan(_: FastAPI):
     ensure_legacy_schema(); Base.metadata.create_all(engine)
     db = SessionLocal()
-    for item in db.scalars(select(Inventory).where(Inventory.quantity <= 0)):
-        remove_exhausted_inventory(db, item)
-    db.commit(); seed_food_banks(db); db.close(); start_scheduler()
+    try:
+        for item in db.scalars(select(Inventory).where(Inventory.quantity <= 0)):
+            remove_exhausted_inventory(db, item)
+        db.commit(); seed_food_banks(db)
+        if settings.seed_demo:
+            seed_demo_data(db)
+        # Generate recommendations for anything already near expiry, so the
+        # dashboard is useful immediately after the first start.
+        try:
+            PipelineService().run(db)
+        except Exception:
+            db.rollback()
+    finally:
+        db.close()
+    if settings.scheduler_enabled:
+        start_scheduler()
     yield
-    scheduler.shutdown(wait=False)
+    if scheduler.running:
+        scheduler.shutdown(wait=False)
 
 app = FastAPI(title="Waste-Hunter API", version="1.1.0", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "https://wastehunter-ai.vercel.app"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173", "https://wastehunter-ai.vercel.app"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+
+@app.get("/")
+def root():
+    return {"name": settings.app_name, "docs": "/docs", "health": "/health"}
+
+@app.get("/health")
+def health_get():
+    return {"status": "ok"}
 
 @app.head("/health")
 def health_head():
