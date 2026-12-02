@@ -225,16 +225,6 @@ There is no automated test suite yet. Manual verification covers the full loop: 
 
 ---
 
-## Team — VOID
-
-- [Arnav Thapliyal](https://github.com/Arnav-Thapliyal)
-- [Narendra Singh Rawat](https://github.com/NarenRawat)
-- [Anuj Nautiyal](https://github.com/Anuj-Nautiyal)
-- [Devansh Devrani](https://github.com/Mav4693)
-- [Abhishek Rawat](https://github.com/workabhirwt89-prog)
-
----
-
 ## License
 
 MIT — see [`LICENSE`](LICENSE).
