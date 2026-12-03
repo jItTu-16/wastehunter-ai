@@ -64,7 +64,7 @@ Open <http://localhost:5173>. The frontend already points at `http://127.0.0.1:8
 | --- | --- |
 | `demo@wastehunter.app` | `demo1234` |
 
-The demo account starts with five inventory batches (four inside the expiry window), pending AI suggestions, notifications and generated emails.
+The demo account starts with ten inventory batches (seven inside the expiry window), seven pending AI suggestions, notifications and generated emails. Seeded batches are re-dated relative to today on every startup, so the demo never goes stale; anything you add yourself is left untouched.
 
 Prefer a clean account? Use **Create store account** on the login page; location defaults to Dehradun and can be edited manually or detected from the browser.
 
