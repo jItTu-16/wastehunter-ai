@@ -299,7 +299,7 @@ export default function Landing() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             {[
-              { icon: Radar, label: "Units at risk", value: "94", note: "surfaced this week" },
+              { icon: Radar, label: "Units at risk", value: "140", note: "surfaced this week" },
               { icon: BellRing, label: "Alerts drafted", value: "12", note: "expiry reminders" },
               { icon: Inbox, label: "NGO replies", value: "5", note: "in the simulated inbox" },
               { icon: CheckCircle2, label: "Human approvals", value: "100%", note: "before any send" },
