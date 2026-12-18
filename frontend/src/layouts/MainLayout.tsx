@@ -1,6 +1,7 @@
 import {
   Bell,
   Building2,
+  Camera,
   History,
   LayoutDashboard,
   LogOut,
@@ -123,6 +124,13 @@ export default function MainLayout({ children }: PropsWithChildren) {
       </nav>
 
       <div className="border-t border-hairline p-3">
+        <a
+          href="/freshshare.html"
+          className="mb-1 flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted transition hover:bg-white/5 hover:text-white"
+        >
+          <Camera size={16} className="text-lime-accent" />
+          FreshShare photo flow
+        </a>
         <NavLink
           to="/welcome"
           className="mb-1 flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted transition hover:bg-white/5 hover:text-white"

@@ -11,3 +11,5 @@ pydantic-settings>=2.4
 email-validator>=2.2
 python-dotenv>=1.0
 groq>=0.11
+python-multipart>=0.0.9
+httpx>=0.27

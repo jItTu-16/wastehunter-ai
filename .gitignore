@@ -23,3 +23,11 @@ env/
 
 # Backup files
 *.bak
+
+# Uploaded photos
+uploads/*
+!uploads/.gitkeep
+
+# Python test cache
+.pytest_cache/
+

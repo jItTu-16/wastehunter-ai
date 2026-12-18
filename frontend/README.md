@@ -1,6 +1,10 @@
-# Waste Hunter Frontend
+# Unified Frontend - Waste-Hunter + FreshShare AI
 
-Mock-only React 19 frontend for the Waste Hunter donation workflow.
+Single React 19 + TypeScript + Vite + Tailwind CSS 4 project with two HTML entries:
+
+- `index.html` (`src/main.tsx`) - Waste-Hunter store app (BrowserRouter) at `/`
+- `freshshare.html` (`src/freshshare/main.tsx`) - FreshShare donor/NGO app (HashRouter) at
+  `/freshshare.html`
 
 ## Run
 
@@ -9,14 +13,11 @@ npm install
 npm run dev
 ```
 
-## Structure
+`VITE_API_BASE_URL` defaults to `http://127.0.0.1:8000`. The FreshShare entry appends
+`/api/v1` automatically. See `.env.example`.
 
-- `pages/` renders route content.
-- `layouts/` owns shared navigation and application chrome.
-- `components/` contains reusable UI, auth, loading, error, and modal primitives.
-- `contexts/` provides mocked authentication and toast notifications.
-- `services/mock/` exposes promise-based mock services; these are the future backend replacement boundary.
-- `hooks/` provides placeholder TanStack Query hooks.
-- `mock/` contains typed mock records and `types/` contains shared entities.
+## Build
 
-Backend integration will replace functions in `services/mock/` with API implementations, retaining page and hook contracts. `VITE_API_BASE_URL` is documented in `.env.example` but is intentionally unused.
+```bash
+npm run build     # tsc -b && vite build -> dist/index.html + dist/freshshare.html
+```

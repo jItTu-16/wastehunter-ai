@@ -1,13 +1,16 @@
 from contextlib import asynccontextmanager
 from datetime import date, timedelta
+from pathlib import Path
 from fastapi import Depends, FastAPI, HTTPException, Query, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, inspect, select, text
 from sqlalchemy.orm import Session
 from app.agents import distance_km
 from app.auth import create_token, current_user, hash_password, verify_password
 from app.config import settings
 from app.database import Base, SessionLocal, engine, get_db
+from app.fresh.routes import fresh_router, register_fresh_error_handlers
 from app.models import DonationAllocation, DonationRecommendation, DonationRequest, EmailLog, FoodBank, Inventory, Notification, PickupSchedule, User
 from app.schemas import AllocationRead, Dashboard, DonationSend, EmailDetail, EmailRead, FoodBankEmailUpdate, FoodBankRead, InventoryCreate, InventoryRead, InventoryUpdate, Login, NotificationRead, RecommendationRead, SimulatedReply, Token, UserCreate, UserRead
 from app.scheduler import scheduler, start_scheduler
@@ -24,6 +27,9 @@ def ensure_legacy_schema():
             if "address" not in columns: conn.execute(text("ALTER TABLE users ADD COLUMN address VARCHAR(300)"))
             if "latitude" not in columns: conn.execute(text("ALTER TABLE users ADD COLUMN latitude FLOAT"))
             if "longitude" not in columns: conn.execute(text("ALTER TABLE users ADD COLUMN longitude FLOAT"))
+            if "role" not in columns: conn.execute(text("ALTER TABLE users ADD COLUMN role VARCHAR(20) DEFAULT 'store' NOT NULL"))
+            if "phone" not in columns: conn.execute(text("ALTER TABLE users ADD COLUMN phone VARCHAR(20)"))
+            if "is_active" not in columns: conn.execute(text("ALTER TABLE users ADD COLUMN is_active BOOLEAN DEFAULT 1 NOT NULL"))
             request_columns = {c["name"] for c in inspect(engine).get_columns("donation_requests")} if inspect(engine).has_table("donation_requests") else set()
             if request_columns and "offered_quantity" not in request_columns: conn.execute(text("ALTER TABLE donation_requests ADD COLUMN offered_quantity INTEGER"))
             allocation_columns = {c["name"] for c in inspect(engine).get_columns("donation_allocations")} if inspect(engine).has_table("donation_allocations") else set()
@@ -61,8 +67,12 @@ async def lifespan(_: FastAPI):
     if scheduler.running:
         scheduler.shutdown(wait=False)
 
-app = FastAPI(title="Waste-Hunter API", version="1.1.0", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173", "https://wastehunter-ai.vercel.app"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+app = FastAPI(title="Waste-Hunter + FreshShare API", version="2.0.0", lifespan=lifespan)
+app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origin_list, allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+register_fresh_error_handlers(app)
+app.include_router(fresh_router)
+Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=settings.upload_dir), name="uploads")
 
 @app.get("/")
 def root():

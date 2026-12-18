@@ -17,12 +17,27 @@ class Settings(BaseSettings):
         validation_alias=AliasChoices("SUPABASE_DB_URL", "DATABASE_URL"),
     )
     secret_key: str = "development-only-change-me"
+    algorithm: str = "HS256"
     access_token_expire_minutes: int = 1440
     expiry_days_threshold: int = 3
     scheduler_enabled: bool = True
     seed_demo: bool = True
     groq_api_key: str | None = None
     groq_model: str = "llama-3.3-70b-versatile"
+
+    # FreshShare photo-freshness flow settings.
+    ai_service_url: str = "http://127.0.0.1:8001"
+    ai_service_timeout_seconds: float = 15.0
+    upload_dir: str = str(ROOT / "uploads")
+    max_upload_size_mb: int = 8
+    cors_origins: str = (
+        "http://localhost:5173,http://127.0.0.1:5173,"
+        "https://wastehunter-ai.vercel.app"
+    )
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
 
     @field_validator("database_url")
     @classmethod
@@ -33,6 +48,10 @@ class Settings(BaseSettings):
             return f"postgresql+psycopg://{value.removeprefix('postgres://')}"
         if value.startswith("postgresql://"):
             return f"postgresql+psycopg://{value.removeprefix('postgresql://')}"
+        if value.startswith("postgresql+psycopg2://"):
+            return f"postgresql+psycopg://{value.removeprefix('postgresql+psycopg2://')}"
+        if value.startswith("postgresql+psycopg://"):
+            return value
         if value.startswith("sqlite:///") or value.startswith("sqlite+pysqlite:///"):
             return value
         if value.endswith(".db") or value.endswith(".sqlite") or value.endswith(".sqlite3"):

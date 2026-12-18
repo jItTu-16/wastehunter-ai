@@ -61,6 +61,9 @@ export default function Landing() {
             <a className="transition hover:text-white" href="#impact">
               Why it matters
             </a>
+            <a className="transition hover:text-white" href="/freshshare.html">
+              FreshShare photo flow
+            </a>
           </nav>
           <div className="flex items-center gap-2">
             <Link className="btn btn-ghost hidden sm:inline-flex" to="/login">

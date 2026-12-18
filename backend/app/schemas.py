@@ -10,9 +10,18 @@ class UserCreate(BaseModel):
     latitude: float = Field(ge=-90, le=90)
     longitude: float = Field(ge=-180, le=180)
 class Login(BaseModel): email: EmailStr; password: str
+class DonorProfileRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    organization_name: str | None = None; address_line: str; latitude: float; longitude: float
+class NgoProfileRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    organization_name: str; registration_number: str; address_line: str; latitude: float; longitude: float
+    service_radius_km: float; daily_capacity_kg: float; is_verified: bool
 class UserRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int; name: str; store_name: str | None; address: str | None; email: EmailStr; latitude: float | None; longitude: float | None
+    role: str = "store"; phone: str | None = None; is_active: bool = True
+    donor_profile: DonorProfileRead | None = None; ngo_profile: NgoProfileRead | None = None
 class Token(BaseModel): access_token: str; token_type: str = "bearer"
 class InventoryCreate(BaseModel):
     item_name: str = Field(min_length=1, max_length=200); quantity: int = Field(gt=0); expiry_date: date
